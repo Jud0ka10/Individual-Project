@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/main.css">
+    <link rel="icon" href="/indiv.img/icon.webp">
+    <title>Калькулятор цифрового риска</title>
+    <style>
+        .answers-container {
+            display: flex;
+            flex-direction:column;
+            gap: 15px;
+            margin-top: 30px;
+                }
+        .answer-btn {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: 500;
+            color: #ffffff;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-family: 'Poppins', sans-serif;
+        }        
+
+        .answer-btn:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: #FFD700;
+            transform: translate(5px);
+        }
+
+        #question-title {
+            font-size: 28px;
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.4
+            ;
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="bg-animation">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    <div class="cool-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        
+
+    </div>
+
+    <div class="wrapper">
+        <div class="forms" style="max-width: 600px;">
+            <h2 id="question-title">Загрузка вопроса...</h2>
+            <div id="answwers-container" class="answers-container"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoated', function(){
+            const questions = [
+                {
+                    question: '1) Как часто Вы используйте один и тот же пароль на разных сайтах (в приложениях, аккаунтах и т.п)?',
+                    options: [
+                        {text: 'Использую везде разные пароли', points:0},
+                        {text: 'У меня есть пару разных паролей для разных сервисов', points:5},
+                        {text: 'Использую везде один и тот же пароль', points:10}
+                    ]
+                },
+                {
+                    question: '2) Принимаете ли Вы файлы cookie на сайтах?',
+                    options: [
+                        {text: 'Принимаю всегда',points:5},
+                        {text:'Не принимаю, так как не знаю что это', points:0},
+                        {text: 'Не обращаю внимание на это, иногда принимаю', points:10}
+                    ]
+                },
+
+                {
+                    question: '3) Как часто Вы выставляете посты и публикации в открытый доступ?',
+                    options: [
+                        {text:'Не публикую или делаю это очень редко', points:0},
+                        {text:'Публикую очень часто и веду активные соцсети',points:10},
+                        {text: 'Только по важным поводам и необходимостях', points:5}
+                    ]
+                },
+                {
+                    question:'4) Как часто Вы используете сервисы VPN?',
+                    options: [
+                        {text:'Никогда не иcпользую', points:5},
+                        {text: 'Использую только для обхода блокировки', points:0},
+                        {text:'Использую постоянно', points:10}
+                    ]
+                },
+                {
+                    question: '5) Имеете ли Вы больше одного аккаунта в соцсетях?',
+                    options: [
+                        {text: 'Да, для личного и рабочего использования раздельно',points:0},
+                        {text:'Нет, использую везде один', points:10},
+                        {text: 'Есть другие аккаунты, но почти ими не пользуюсь', points:5}
+
+                    ]
+                },
+                {
+                    question: '6) Даете ли Вы разрешения к доступу к камере, файлам и фото приложениям/сайтам?',
+                    options: [
+                        {text:'Всегда разрешаю при запросе',points:10},
+                        {text:'Только если это необходимо для работы приложения',points:0},
+                        {text:'Даю и не обращаю внимание на это', points:5}
+                    ]
+                },
+                {
+                    question: '7) Как часто Вам приходиться давать свои личные данные (паспорт, пароли и т.п) различным сайтам/приложениям?',
+                    options:[
+                        {text:'Редко, только проверенным сервисам', points:0},
+                        {text:'Иногда, если иначе не получить услугу', points:5},
+                        {text:'Часто, не вижу в этом опасности', points:10}
+
+                    ]
+                },
+                {
+                    question:'8) Как часто используете функцию "Инкогнито" в Браузере?',
+                    options: [
+                        {text:'Никогда, использую обычные вкладки', points:5},
+                        {text:'Иногда, для поиска специфичной информации', points:0},
+                        {text:'Постоянно, считаю это защитой данных', points:10}
+                    ]
+                },
+                {
+                    question:'9) Сталкивались ли Вы с обманом и мошенничеством в Интернете?',
+                    options: [
+                        {text:'Никогда не сталкивался(-ась)', points:0},
+                        {text:'Сталкивался(-ась), но без серьезных проблем', points:5},
+                        {text:'Сталкивался(-ась) и потерял(-а) деньги, личные данные и т.п',points:10}
+                    ]
+                },
+                { 
+                    question: '10) Насколько внимательно Вы читаете список разрешений и соглашений приложения/сайта, перед тем как нажать "Разрешить"?',
+                    options:[
+                        {text:'Всегда читаю ключевые пункты', options:0},
+                        {text: 'Быстро пробегаюсь взглядом', points:5},
+                        {text: 'Не обращаю внимание и просто нажимаю "Разрешить"', points:10}
+                    ]
+
+                },
+                {
+                    question: '11) Меняется ли Ваше отношение к приложению/сайту, если он разработан известным брендом или компанией?',
+                    options:[
+                        {text:'Нет, не считаю это показателем высокой безопасности', points:0},
+                        {text:'Если бренд известный, то точно безопасно', points:10},
+                        {text:'Проверенным сервисам доверяю больше', points:5}
+                    ]
+                },
+                {
+                question:'12) Насколько Вы часто проверяете и настраиваете "Разрешения приложений" в настройках телефона? ',
+                    options: [
+                        {text:'Регулярно', points:0},
+                        {text:'Никогда не заходил(-а) в эти настройки', points:10},
+                        {text:'Иногда, когда телефони начинает тормозить',points:5}
+                    ]
+                },
+                {
+                question:'13) Если сайт Браузера предлагает сохранить только что введенный пароль в базе данных, Вы согласитесь? Или запишите его у себя? ',
+                    options: [
+                        {text:'Запишу у себя, не доверяю это Браузеру', points:0},
+                        {text:'Всегда соглашаюсь, это очень удобная функция', points:10},
+                        {text:'Иногда, в зависимости от важности пароля',points:5}
+                    ]
+                },
+                {
+                question:'14) Вы устанавливаете приложения только с проверенных источников? ',
+                    options: [
+                        {text:'Да, только из официальных магазинов', points:0},
+                        {text:'Скачиваю откуда удобно', points:10},
+                        {text:'Обычно да, но бывают исключения',points:5}
+                    ]
+                },
+                {
+                question:'15) Доверяете ли Вы отзывам и рейтингу приложения/товара/сайта в Интернете? ',
+                    options: [
+                        {text:'Читаю, но проверяю разработчика или продавца', points:0},
+                        {text:'Да, так как это показатель качества продукта', points:10},
+                        {text:'Если рейтинг высокий, то волноваться не стоит, если не низкий, то есть сомнения',points:5}
+                    ]
+                }
+            ];
+            
+        
+
+            let currentQuestionIndex = 0;
+            let totalScore = 0;
+            let userAnswers = [];
+
+            const questionTitle = document.getElementById('question-title');
+            const answersContainer = document.getElementById('answers-container');
+
+            function showQuestion() {
+                if (currentQuestionIndex >= questions.length) {
+                    localStorage.setItem('quizScore', totalScore);
+                    localStorage.setItem('userAnswers', JSON.stringify(userAnswers));
+                    window.location.href = 'third.html';
+                    return
+                }
+
+                const currentQuestion = question[currentQuestionIndex];
+                questionTitle.textContent = currentQuestion.question;
+                answersContainer.innerHTML = '';
+
+                currentQuestion.options.forEach(option => {
+                    const btn = document.createElement('button');
+                    btn.classList.add('answer-btn');
+                    btn.textContent = option.text;
+
+                    btn.addEventListener('click', () => {
+                        totalScore += option.points;
+
+                        userAnswers.push({
+                            question: currentQuestion.question,
+                            answer: option.text,
+                            points: option.points
+                        })
+
+                        currentQuestionIndex++;
+                        showQuestion();
+                    })
+
+                    answersContainer.appendChild(btn);
+                })
+            }
+
+            showQuestion();
+            
+        })
+    </script>
+</body>
+</html>

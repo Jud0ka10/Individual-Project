@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Проект</title>
+    <title>Калькулятор цифрового риска</title>
     <link rel="icon" href="/indiv.img/icon.webp">
     <link rel="stylesheet" href="/main.css">
+    <link rel="stylesheet" href="/script.js">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bevan:ital@0;1&family=Oswald:wght@200..700&family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -40,15 +41,15 @@
             <div class="inline">
                 <div>
                     <label >Ваше ФИО</label>
-                    <input type="text" placeholder="Введите текст...">
+                    <input type="text" id="name" placeholder="Введите текст...">
                 </div>
                   <div>
                      <label >Сколько Вам лет?</label>
-                     <input type="text" class="age" placeholder="Введите текст...">
+                     <input type="text" id="age" class="age" placeholder="Введите возраст...">
                   </div>
             </div>
 
-            <button type="button">Отправить</button>
+            <button type="button" id="btn">Отправить</button>
 
             
         </form>
@@ -57,6 +58,6 @@
     
 
 
-
+<script src="/script.js"></script>
 </body>
 </html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты опроса</title>
+    <link rel="icon" href="/indiv.img/icon.webp">
+    <link rel="stylesheet" href="/main.css">
+    <style>
+        .result-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+            font-size: 16px;
+        }
+
+        .result-card strong {
+            color: #FFD700;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 36px;
+            font-weight: bold;
+            margin: 0 auto 20px auto;
+            border: 4px solid;
+        }
+
+        .risk-low {border-color: #4caf50; color: #4caf50; box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);}
+        .risk-medium {border-color: #ffc107; color: #ffc107; box-shadow: 0 0 20px rgba(255, 193, 7, 0.3);}
+        .risk-high {border-color: #f44336; color: #f44336; box-shadow: 0 0 20px rgba(244, 67, 54, 0.3);}
+
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+        <div class="glow-orb orb-3"></div>
+    </div>
+    <div class="cool-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+
+        <div class="wrapper" style="padding-bottom: 50px;">
+            <div class="forms" style="text-align: center; max-width: 600;">
+                <h2 id="greeting" style="margin-bottom: 10px;">Всё готово!</h2>
+                <p style="font-size: 18px; margin-bottom: 30px; color: #aaa;">Ваш индекс цифрового риска</p>
+                <div id="score-circle" class="score-circle">
+                    <span id="risk-score">0</span>
+                </div>
+                <h3 id="risk-level" style="font-size: 24px; margin-bottom: 15px;"></h3>
+                <p id="recommendation" style="font-size: 16px; margin-bottom: 30px; line-height: 1.5;"></p>
+
+                <h3 style="text-align: left; margin-bottom: 15px; font-size: 20px; color: #fff;">Разбор Ваших ответов:</h3>
+            </div>
+
+            <button onclick="window.location.href='index.html'" class="answer-btn" style="text-align: center; background: #FFD700; color: black; border: none; font-weight: bold; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer;">Вернуться к вопросам</button>
+        </div>
+
+        <script>
+            const userName = localStorage.getItem('userName');
+            const rawScore = parseInt(localStorage.getItem('quizScore')) || 0;
+            const userAnswers = JSON.parse(localStorage.getItem('userAnswers')) || [];
+
+            const greeting = document.getElementById('greeting');
+            const scoreCircle = document.getElementById('score-circle')
+            const riskScoreEL = document.getElementById('risk-score');
+            const riskLevelEL = document.getElementById('risk-level');
+            const recommendationEL = document.getElementById('recommendation');
+            const answersBreakdown = document.getElementById('answers-breakdown');
+
+            if (userName) greeting.textContent = `Привет, ${userName}!`;
+
+            const maxPossibleScore = 150;
+
+            let riskIndex = Math.round((rawScore / maxPossibleScore)* 100);
+            if (riskIndex > 100) riskIndex = 100;
+
+            riskScoreEL.textContent = riskIndex;
+
+            if (riskIndex <= 30){
+                riskLevelEL.textContent = 'Низкий уровень риска'
+                riskLevelEL.style.color = '#4CAF50';
+                scoreCircle.classList.add('risk-low')
+                recommendationEL.textContent = 'Вы отлично разбираетесь в цифровой гигиене! Ваши данные хорошо защищены'
+
+            } else if (riskIndex<=60) {
+                riskLevelEL.textContent = 'Средний уровень риска'
+                riskLevelEL.style.color = '#FFC107';
+                scoreCircle.classList.add('risk-medium')
+                recommendationEL.textContent = 'У Вас есть базовые понимания безопасности, но в современном мире этого может быть недостаточно. Обратите внимание на рекомендации ниже'
+            }else {
+                riskLevelEL.textContent = 'Высокий уровень риска'
+                riskLevelEL.style.color = '#F44336';
+                scoreCircle.classList.add('risk-high')
+                recommendationEL.textContent = 'Ваши данные под возможной угрозой. Вы слишком часто доверяете сайтам и используете ненадежные пароли. Советуем углубить Ваши знания о цифровой гигиене!'
+            }
+
+            userAnswers.forEach(item => {
+                if(item.points === 10){
+                    const card = document.createElement('div');
+                    card.classList.add('result-card')
+                    card.innerHTML = `<strong>Вопрос: ${item.question}</strong>
+                    Ваш ответ: "${item.answer}". <br>
+                    <span style="color: #ff6b6b; font-size: 14px;">⚠️Рекомендация: Это рискованная привычкаю Стоит пересмотреть этот подход, чтобы обезопасить себя и свои личные данные.</span>
+                    `;
+                    answersBreakdown.appendChild(card);
+                }
+            })
+
+            if(answersBreakdown.innerHTML === ''){
+                answersBreakdown.innerHTML = '<p style="color: #4CAF50;">Отличная работа! Среди ваших ответов нет максимально рискованных действий.</p>';
+                
+            }
+
+        </script>
+</body>
+</html>
