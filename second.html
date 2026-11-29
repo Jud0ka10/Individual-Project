@@ -7,6 +7,33 @@
     <link rel="icon" href="/indiv.img/icon.webp">
     <title>Калькулятор цифрового риска</title>
     <style>
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: #FFD700;
+            width: 0%;
+            transition: width 0.4s ease;
+
+        }
+
+        @keyframes fadelnSlide {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+
+        .fade-in {
+            animation: fadelnSlide 0.4s ease forwards;
+        }
+
         .answers-container {
             display: flex;
             flex-direction:column;
@@ -31,7 +58,8 @@
         .answer-btn:hover {
             background: rgba(255,255,255,0.2);
             border-color: #FFD700;
-            transform: translate(5px);
+            transform: translateX(5px);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.02);
         }
 
         #question-title {
@@ -39,18 +67,19 @@
             color: #ffffff;
             text-align: center;
             margin-bottom: 20px;
-            line-height: 1.4
-            ;
+            line-height: 1.4;
+            
         }
     </style>
 </head>
 <body>
-    
+
     <div class="bg-animation">
         <div class="glow-orb orb-1"></div>
         <div class="glow-orb orb-2"></div>
         <div class="glow-orb orb-3"></div>
     </div>
+    
     <div class="cool-bg">
         <div class="blob blob-1"></div>
         <div class="blob blob-2"></div>
@@ -59,14 +88,20 @@
     </div>
 
     <div class="wrapper">
-        <div class="forms" style="max-width: 600px;">
+        <div class="forms" style="max-width: 700px;">
+
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+
             <h2 id="question-title">Загрузка вопроса...</h2>
-            <div id="answwers-container" class="answers-container"></div>
+            <div id="answers-container" class="answers-container"></div>
         </div>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoated', function(){
+        window.onload = function() {
+
             const questions = [
                 {
                     question: '1) Как часто Вы используйте один и тот же пароль на разных сайтах (в приложениях, аккаунтах и т.п)?',
@@ -161,7 +196,7 @@
                     ]
                 },
                 {
-                question:'12) Насколько Вы часто проверяете и настраиваете "Разрешения приложений" в настройках телефона? ',
+                    question:'12) Насколько Вы часто проверяете и настраиваете "Разрешения приложений" в настройках телефона? ',
                     options: [
                         {text:'Регулярно', points:0},
                         {text:'Никогда не заходил(-а) в эти настройки', points:10},
@@ -169,7 +204,7 @@
                     ]
                 },
                 {
-                question:'13) Если сайт Браузера предлагает сохранить только что введенный пароль в базе данных, Вы согласитесь? Или запишите его у себя? ',
+                    question:'13) Если сайт Браузера предлагает сохранить только что введенный пароль в базе данных, Вы согласитесь? Или запишите его у себя? ',
                     options: [
                         {text:'Запишу у себя, не доверяю это Браузеру', points:0},
                         {text:'Всегда соглашаюсь, это очень удобная функция', points:10},
@@ -177,7 +212,7 @@
                     ]
                 },
                 {
-                question:'14) Вы устанавливаете приложения только с проверенных источников? ',
+                    question:'14) Вы устанавливаете приложения только с проверенных источников? ',
                     options: [
                         {text:'Да, только из официальных магазинов', points:0},
                         {text:'Скачиваю откуда удобно', points:10},
@@ -185,7 +220,7 @@
                     ]
                 },
                 {
-                question:'15) Доверяете ли Вы отзывам и рейтингу приложения/товара/сайта в Интернете? ',
+                    question:'15) Доверяете ли Вы отзывам и рейтингу приложения/товара/сайта в Интернете? ',
                     options: [
                         {text:'Читаю, но проверяю разработчика или продавца', points:0},
                         {text:'Да, так как это показатель качества продукта', points:10},
@@ -204,16 +239,26 @@
             const answersContainer = document.getElementById('answers-container');
 
             function showQuestion() {
+
+                const progressBar = document.getElementById('progress-bar');
+                const progressPercent = (currentQuestionIndex / questions.length) * 100;
+                progressBar.style.width = progressPercent + '%';
+
                 if (currentQuestionIndex >= questions.length) {
                     localStorage.setItem('quizScore', totalScore);
                     localStorage.setItem('userAnswers', JSON.stringify(userAnswers));
                     window.location.href = 'third.html';
-                    return
+                    return;
                 }
 
-                const currentQuestion = question[currentQuestionIndex];
+                const currentQuestion = questions[currentQuestionIndex];
                 questionTitle.textContent = currentQuestion.question;
                 answersContainer.innerHTML = '';
+
+                const formsDiv = document.querySelector('.forms');
+                formsDiv.classList.remove('fade-in');
+                void formsDiv.offsetWidth;
+                formsDiv.classList.add('fade-in')
 
                 currentQuestion.options.forEach(option => {
                     const btn = document.createElement('button');
@@ -227,19 +272,19 @@
                             question: currentQuestion.question,
                             answer: option.text,
                             points: option.points
-                        })
+                        });
 
                         currentQuestionIndex++;
                         showQuestion();
-                    })
+                    });
 
                     answersContainer.appendChild(btn);
-                })
+                });
             }
 
             showQuestion();
             
-        })
+        };
     </script>
 </body>
 </html>

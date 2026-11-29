@@ -11,16 +11,42 @@
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid rgba(255,255,255,0.1);
             border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
             text-align: left;
-            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 16px !important;
+            line-height: 1.5;
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
         }
 
         .result-card strong {
             color: #FFD700;
             display: block;
+            margin-bottom: 10px;
+            font-size: 18px !important;
+            line-height: 1.4;
+        }
+
+
+        .result-card.answer-text {
+            color: #cccccc;
+            display: block;
             margin-bottom: 15px;
+            font-size: 15px !important;
+        }
+
+        .result-card.advice-text {
+            color: #ff6b6b;
+            font-size: 15px !important;
+            display: block;
+            line-height: 1.4;
+            background: rgba(255,107,107,0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 4px solid #ff6b6b;
         }
 
         .score-circle {
@@ -57,15 +83,18 @@
                 <h2 id="greeting" style="margin-bottom: 10px;">Всё готово!</h2>
                 <p style="font-size: 18px; margin-bottom: 30px; color: #aaa;">Ваш индекс цифрового риска</p>
                 <div id="score-circle" class="score-circle">
-                    <span id="risk-score">0</span>
+                    <span id="risk-score" style="margin: 0; padding: 0;">0</span>
                 </div>
                 <h3 id="risk-level" style="font-size: 24px; margin-bottom: 15px;"></h3>
                 <p id="recommendation" style="font-size: 16px; margin-bottom: 30px; line-height: 1.5;"></p>
 
                 <h3 style="text-align: left; margin-bottom: 15px; font-size: 20px; color: #fff;">Разбор Ваших ответов:</h3>
+                <div id="answers-breakdown" style="margin-bottom:  30px;">
+
+                </div>
             </div>
 
-            <button onclick="window.location.href='index.html'" class="answer-btn" style="text-align: center; background: #FFD700; color: black; border: none; font-weight: bold; width: 100%; padding: 15px; border-radius: 12px; cursor: pointer;">Вернуться к вопросам</button>
+            <button onclick="window.location.href='index.html'" class="answer-btn" style="text-align: center; background: #FFD700; color: black; border: none; font-weight: bold; width: max-content; padding: 15px 40px; border-radius: 12px; cursor: pointer; margin: 0 auto; display: block;">Вернуться к вопросам</button>
         </div>
 
         <script>
@@ -87,7 +116,22 @@
             let riskIndex = Math.round((rawScore / maxPossibleScore)* 100);
             if (riskIndex > 100) riskIndex = 100;
 
-            riskScoreEL.textContent = riskIndex;
+            let currentScore = 0;
+            const animationDuration = 1000;
+            const steps = 40;
+            const stepTime = animationDuration / steps;
+            const increment = riskIndex / steps;
+
+            const counterInterval = setInterval(() => {
+                currentScore += increment;
+                if (currentScore >= riskIndex) {
+                    currentScore = riskIndex;
+                    clearInterval(counterInterval);
+                }
+                riskScoreEL.textContent = Math.round(currentScore);
+
+              
+            }, stepTime);
 
             if (riskIndex <= 30){
                 riskLevelEL.textContent = 'Низкий уровень риска'
@@ -107,23 +151,40 @@
                 recommendationEL.textContent = 'Ваши данные под возможной угрозой. Вы слишком часто доверяете сайтам и используете ненадежные пароли. Советуем углубить Ваши знания о цифровой гигиене!'
             }
 
-            userAnswers.forEach(item => {
-                if(item.points === 10){
-                    const card = document.createElement('div');
-                    card.classList.add('result-card')
-                    card.innerHTML = `<strong>Вопрос: ${item.question}</strong>
-                    Ваш ответ: "${item.answer}". <br>
-                    <span style="color: #ff6b6b; font-size: 14px;">⚠️Рекомендация: Это рискованная привычкаю Стоит пересмотреть этот подход, чтобы обезопасить себя и свои личные данные.</span>
-                    `;
-                    answersBreakdown.appendChild(card);
-                }
-            })
+            if (answersBreakdown) {
+              userAnswers.forEach(item => {
+                  if(item.points > 5){
+                      const card = document.createElement('div');
+                      let advice = 'Стоит пересмотреть этот подход, чтобы обезопасить свои данные';
 
-            if(answersBreakdown.innerHTML === ''){
-                answersBreakdown.innerHTML = '<p style="color: #4CAF50;">Отличная работа! Среди ваших ответов нет максимально рискованных действий.</p>';
-                
+                      if (item.question.includes('1')) advice = 'Используйте уникальный пароль для каждого сайта, записывая их у себя';
+                      if (item.question.includes('3')) advice = 'Настройте приватность в соцсетях. Не публикуйте личные данные (адрес, телефон) в открытый доступ';
+                      if (item.question.includes('6')) advice = 'Выдавайте разрешения приложениям только по мере необходимости и проверяйте их в настройках телефона';
+                      if (item.question.includes('7')) advice = 'Будьте осторожны с передачей паспортных данных. Убедитесь, что сайт использует защищенное соединение (HTTPS)';
+                      if (item.question.includes('10')) advice = 'Всегда бегло просматривайте, к чему именно запрашивает доступ приложение';
+                      if (item.question.includes('13')) advice = 'Лучше хранить пароли в личных записях или в заметках, а не в Браузере';
+                      if (item.question.includes('14')) advice = 'Старайтесь скачивать приложения только из официальных магазинов (GooglePlay, AppStore, RuStore и др))';
+
+                      card.innerHTML = `<div style="font-size: 18px; color: #FFD700; font-weight: bold; margin-bottom:10px; line-height: 1.4; text-align: left;">
+                        ${item.question}
+                        </div>
+                        <div style="font-size: 16px; color: #cccccc; margin-bottom: 15px; text-align: left;">
+                            Ваш ответ: «${item.answer}»
+                            </div>
+                            <div style="font-size: 16px; color: #ff6b6b; background: rgba(255,107,107,0.1); padding: 12px; border-radius: 8px; border-left: 4px solid #ff6b6b; line-height: 1.5; text-align: left;">
+                                ⚠️Совет: ${advice} 
+                                </div>`;
+                      answersBreakdown.appendChild(card);
+
+                    }
+                });
+
+               if (answersBreakdown.innerHTML === '') {
+                  answersBreakdown.innerHTML = '<p style="color: #4CAF50; font-size: 18px;">Отличная работа! Вы ответили на все вопросы максимально безопасно</p>';
+
             }
 
+            }
         </script>
 </body>
 </html>
